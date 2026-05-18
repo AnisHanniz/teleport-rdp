@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('login_title') }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-card">
+        <div class="brand-header">
+            <i class="bi bi-shield-lock brand-icon"></i>
+            <h1 class="brand-title">Teleport</h1>
+            <p class="brand-subtitle">{{ t('portal_title') }}</p>
+        </div>
+
+        <div class="steps-bar">
+            <div class="step-item active">
+                <div class="step-dot">1</div>
+                <span class="step-label">{{ t('step_login') }}</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-item">
+                <div class="step-dot">2</div>
+                <span class="step-label">{{ t('step_mfa') }}</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-item">
+                <div class="step-dot">3</div>
+                <span class="step-label">{{ t('step_access') }}</span>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                <i class="bi bi-info-circle-fill"></i>
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/">
+            <div class="mb-4">
+                <label for="username" class="form-label">{{ t('ad_id') }}</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="username" name="username" placeholder="ex: jdupont" value="{{ last_username }}" required autofocus>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label">{{ t('password') }}</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-key"></i></span>
+                    <input type="password" class="form-control border-start-0 ps-0 border-end-0" id="password" name="password" placeholder="••••••••" required>
+                    <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePassword" tabindex="-1" aria-label="Afficher/masquer le mot de passe">
+                        <i class="bi bi-eye" id="toggleIcon"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label for="captcha" class="form-label">{{ t('captcha_label') }}</label>
+                <div class="text-center mb-3 position-relative d-flex align-items-center justify-content-center gap-2">
+                    <img id="captchaImg" src="data:image/png;base64,{{ captcha_b64 }}" alt="Captcha" class="img-fluid rounded border shadow-sm" style="max-height: 90px;">
+                    <button type="button" id="refreshCaptcha" class="btn btn-sm btn-outline-secondary" tabindex="-1" title="Nouveau captcha">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="captcha" name="captcha" placeholder="ex: AB12C" required>
+                </div>
+            </div>
+            <div class="d-grid mt-5">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    {{ t('connect_btn') }} <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('togglePassword').addEventListener('click', function() {
+        var pwd = document.getElementById('password');
+        var icon = document.getElementById('toggleIcon');
+        if (pwd.type === 'password') {
+            pwd.type = 'text';
+            icon.className = 'bi bi-eye-slash';
+        } else {
+            pwd.type = 'password';
+            icon.className = 'bi bi-eye';
+        }
+    });
+
+    document.getElementById('refreshCaptcha').addEventListener('click', function() {
+        fetch('/captcha/refresh')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                document.getElementById('captchaImg').src = 'data:image/png;base64,' + data.captcha_b64;
+                document.getElementById('captcha').value = '';
+                document.getElementById('captcha').focus();
+            });
+    });
+</script>
+{% endblock %}

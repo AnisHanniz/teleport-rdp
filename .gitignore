@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+mfa_secrets.db
+*.log
+*.cer
+past_disc
+.env
